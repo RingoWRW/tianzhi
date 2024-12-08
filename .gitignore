@@ -1,0 +1,16 @@
+*.h5
+*.jpg
+*.png
+*.pyc
+*.TIF
+*.sh
+base_map/
+test_image/
+test_base_map/
+h5/
+*.npz
+*.pth
+*.ckpt
+*.txt
+*.npy
+*.gif

@@ -7,6 +7,10 @@
 base_map/
 test_image/
 test_base_map/
+test_image1/
+rot_image/
+match_result/
+match_result_success/
 h5/
 *.npz
 *.pth

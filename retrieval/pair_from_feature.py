@@ -33,7 +33,7 @@ def pairs_from_score_matrix(scores: torch.Tensor,
     return pairs
 
 
-def retrieval_result(db_feature, db_feature_name, query_feature, query_feature_name, topk, alltopk, output, old_pair):
+def retrieval_result(db_feature, db_feature_name, query_feature, query_feature_name, topk, alltopk, old_pair):
 
 
     db_names_h5 = list(db_feature_name.keys())
@@ -50,20 +50,13 @@ def retrieval_result(db_feature, db_feature_name, query_feature, query_feature_n
     # sorted_data = sorted(all_pairs, key=lambda x: (x[0], -x[2]))
     # lenth_query = len(query_names_h5)
 
-    for ii in range(0, len(all_pairs), 12*topk):
-        sorted_data = sorted(all_pairs[ii:ii+12*topk], key=lambda x: x[2], reverse=True)
+    for ii in range(0, len(all_pairs), 72*topk):
+        sorted_data = sorted(all_pairs[ii:ii+72*topk], key=lambda x: x[2], reverse=True)
         for k in range(alltopk):
                 query_name = query_names_h5[sorted_data[k][0]]
                 db_name = db_names_h5[sorted_data[k][1]]
                 one_score = sorted_data[k][2]
                 new_pairs.append((query_name, db_name, one_score))
-    
-    # new version
-    # for i in range(len(sorted_data)):
-    #     query_name = query_names_h5[sorted_data[i][0]]
-    #     db_name = db_names_h5[sorted_data[i][1]]
-    #     one_score = sorted_data[i][2]
-    #     new_pairs.append((query_name, db_name, one_score))
     
     if old_pair == None:
         pass

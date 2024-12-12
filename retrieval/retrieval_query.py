@@ -51,7 +51,12 @@ def get_rot(rot_degrees, oriwidth, oriheight):
 def get_homo(img_path):
     
     image = cv2.imread(img_path)
+    # import pdb;pdb.set_trace()
     height, width, _ = image.shape
+    # 保证通道为3，全色图阈值范围
+    if len(image.shape) == 2 or image.shape[2] == 1:
+        image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
 
     # 阈值处理，以便分离非黑色区域
@@ -60,6 +65,7 @@ def get_homo(img_path):
     max_contour = max(contours, key=cv2.contourArea)
     epsilon = 0.02 * cv2.arcLength(max_contour, True)
     approx = cv2.approxPolyDP(max_contour, epsilon, True)
+    # import pdb;pdb.set_trace()
 
     # 获取四个顶点的坐标
     if len(approx) == 4:
@@ -67,6 +73,11 @@ def get_homo(img_path):
         ordered_points = order_points(approx)
     else:
         print('无法找到四个顶点，可能是形状不规则')
+
+    # 计算width和height
+    # import pdb;pdb.set_trace()
+    width = int(np.linalg.norm(ordered_points[0] - ordered_points[1]))
+    height = int(np.linalg.norm(ordered_points[0] - ordered_points[3]))
 
     # 目标点，即变换后的四个角的位置
     dst_points = np.array([
@@ -103,7 +114,8 @@ def warp_image(img_dir):
         # ori_img_new = ori_img[:,:,::-1]
         # ori_img_new = ori_img_new.astype(np.uint8)
 
-        rot_list = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
+        rot_list  = [angle for angle in range(0, 360, 5)]
+        # [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330]
         # name = str(temp_path).split('/')[-1]
         # H_dict[name] = [one_H, four_point]
         for rot in rot_list:

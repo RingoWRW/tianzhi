@@ -57,11 +57,11 @@ def transform_image(image, conf):
     return data
 
 
-def crop_db(confs, img_path, model):
+def crop_db(confs, img_path, model, cropsize):
 
    # 比赛：28000*19000,1000幅
 
-    crop_size = [512, 1024]
+    crop_size = cropsize#[512, 1024]
     rot = [0]
     global_feature_list = []
     global_feature_name = {}
@@ -70,6 +70,7 @@ def crop_db(confs, img_path, model):
     batch_size = 150 # 
 
     temp_class = img_path.split('/')[-1].split('.')[0]
+    type_img = img_path.split('/')[-1].split('.')[1]
     
     img = Image.open(img_path)
     width, height = img.size
@@ -98,13 +99,12 @@ def crop_db(confs, img_path, model):
                     rotated_img = cropped_img.rotate(rot_temp)
                     data = transform_image(rotated_img, confs['preprocessing'])
                     data_list.append(data['image'])
-                    name = f'{temp_class}_crop{i}+{j}_size{temp_crop}_rot{rot_temp}'
+                    name = f'{temp_class}_crop{i}+{j}_size{temp_crop}_rot{rot_temp}_type{type_img}'
                     global_feature_name[name] = idx
                     idx += 1
 
                     if idx % batch_size == 0 and idx != 0:
                         batch_images = [img for img in data_list]  
-                        # import pdb;pdb.set_trace()
                         with torch.no_grad():
                             data_tensor = torch.tensor(np.stack(batch_images, axis=0))  # 将图像堆叠成批次
                             pred = model(data_tensor.to(device, non_blocking=True))
@@ -130,9 +130,9 @@ def crop_db(confs, img_path, model):
 
 
 
-def main(confs, image_dir, model):
+def main(confs, image_dir, model, cropsize):
 
-    global_feature_name, global_feature = crop_db(confs,image_dir, model)
+    global_feature_name, global_feature = crop_db(confs,image_dir, model, cropsize)
     print('Finished exporting features.')
 
     return global_feature_name, global_feature

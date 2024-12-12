@@ -6,16 +6,18 @@ import numpy as np
 from PIL import Image
 from tqdm import tqdm
 
-save_query_path = "/media/guan/data/tianzhibei/test_image"
-base_map_path = "/media/guan/data/tianzhibei/test_base_map/"
+Image.MAX_IMAGE_PIXELS = None 
+save_query_path = "/media/guan/data/tianzhibei/test_feicui"
+base_map_path = "feicuiwan/"
 query_gt = os.path.join(save_query_path, 'query_pose.txt')
-img_list = glob.glob(base_map_path+'*.TIF')
+img_list = glob.glob(base_map_path+'*.tif')
 
 with open(query_gt, 'w') as f:
     for index in tqdm(range(10)):
         img_path = random.choice(img_list)
         large_image = Image.open(img_path)
         image_width, image_height = large_image.size
+        # print(image_width, image_height)
         # 随机生成四个点，满足矩形关系
         crop_width, crop_height = random.randint(300, 1000), random.randint(300, 1000)
         x1 = random.randint(0, image_width - crop_width)
